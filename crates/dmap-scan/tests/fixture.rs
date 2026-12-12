@@ -72,6 +72,7 @@ fn matches_du_and_deterministic() {
                 &ScanConfig {
                     threads,
                     private: true,
+                    skip_linked: false,
                 },
                 &rules,
                 None,

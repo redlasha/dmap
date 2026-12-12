@@ -44,7 +44,7 @@
 
 ## 4. 공유
 
-- 순서: 회사 정책 확인(사용자) → 에이전트 우선 인터페이스 정리 → 공개 repo 정리(회사·고객 식별자 제거, **git 기록 없이 새로 시작**, 영어 README·데모, MIT/Apache-2.0) → cargo-dist(GitHub Releases, Apple Silicon·Intel) + Homebrew tap → crates.io → 반응 보고 homebrew-core.
+- 순서: 에이전트 우선 인터페이스 정리 → 공개 repo 정리(영어 README·데모, MIT) → cargo-dist(GitHub Releases, Apple Silicon·Intel) + Homebrew tap → crates.io → 반응 보고 homebrew-core.
 - 일반화: Codex 세션(`~/.codex/sessions`) 지원, Jira 는 선택(기본 꺼짐), 기본 브랜치 이름 설정, Intel 빌드.
 - 알리기: Show HN · r/rust · r/macapps · r/ClaudeAI, 실측 글("worktree 120개, 99 GiB 를 판정해 보니").
 - MCP 서버는 나중. CLI + `guide`(스킬)로 충분하다.

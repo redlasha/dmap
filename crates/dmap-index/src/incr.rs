@@ -118,6 +118,7 @@ impl<'a> Updater<'a> {
         let cfg = ScanConfig {
             threads: self.cfg.threads.min(8),
             private: self.cfg.private,
+            skip_linked: false,
         };
         scan_tree(path, &cfg, self.rules, None)
     }

@@ -46,6 +46,8 @@ a=$(d --now 1800000000 --json work --kind worktree); b=$(d --now 1800000000 --js
 d plan work --kind worktree --idle 0s -o "$T/p.json" >/dev/null
 n=$(python3 -c 'import json,sys;p=json.load(open(sys.argv[1]));print(",".join(i["path"].rsplit("/",1)[1]+":"+i["kind"] for i in p["items"]))' "$T/p.json")
 [ "$n" = "clean1:worktree,clean2:worktree" ] || fail "plan items: $n"; ok "plan = clean1, clean2 (worktree)"
+d --json plan work --kind worktree --idle 0s -o "$T/p3.json" | python3 -c 'import sys,json;d=json.load(sys.stdin)["data"];assert 300000<=d["unshared"]<=d["alloc"],d' || fail "plan unshared"
+d --json apply "$T/p.json" | python3 -c 'import sys,json;d=json.load(sys.stdin)["data"];assert d["bytes"]>0 and d["freed"]==0 and "empties the Trash" in d["note"],d' || fail "apply 공간 안내"; ok "plan unshared · 미리보기 freed=0"
 d plan work --kind worktree --idle 0s --only dirty -o "$T/p2.json" | grep -c 'refused: .*dirty' >/dev/null || fail "--only dirty 거부 안 됨"; ok "plan --only 보존 거부"
 # 4. plan 뒤 clean2 에 새 파일 → apply 에서 skip, clean1 은 휴지통 + admin 도 이동
 echo late > "$W/clean2/late.txt"

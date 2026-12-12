@@ -4,6 +4,7 @@ fn main() {
     let cfg = dmap_scan::ScanConfig {
         threads: a[2].parse().unwrap(),
         private: a[3] == "1",
+        skip_linked: false,
     };
     let rules = dmap_rules::RuleSet::empty();
     let t0 = std::time::Instant::now();

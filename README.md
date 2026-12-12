@@ -2,9 +2,9 @@
 
 Disk usage and safe cleanup for macOS, built for coding agents.
 
-AI-assisted development piles up git worktrees, agent session logs and build
+AI-assisted development piles up git worktrees, Claude Code session logs and build
 output (`node_modules`, `target/`) faster than anyone cleans them. `dmap` answers
-"where did the space go?" in a fraction of a second after the first run, judges
+"where did the space go?" quickly after the first run, judges
 each worktree with reasons (uncommitted? pushed? PR merged? still active?), and
 cleans only through plan → preview → Trash → undo.
 
@@ -24,10 +24,10 @@ Exit codes: 0 ok · 1 failure · 2 usage · 3 apply skipped some items.
 
 ## Why it is different
 
-| | dmap | Others |
+| | dmap | General disk tools |
 |---|---|---|
 | First full scan of a 187 GiB folder | 19.3 s | gdu 21.0 s · dumac 23.5 s · dua 23.6 s · ncdu 29.3 s · dust 32.3 s · du 168 s |
-| Asking again | **0.4 s median** (0.2–2.4 s); rescans only what changed (FSEvents) | full scan; gdu, ncdu and dua can reopen a saved scan |
+| Asking again | **0.4 s median** (0.2–2.4 s) when asked again soon; rescans only what changed (FSEvents), so longer after heavy changes (17 s once, after about a day) | full scan; gdu, ncdu and dua can reopen a saved scan |
 | Worktrees | a verdict with reasons, from git and pull requests | not covered |
 | Cleanup | plan file, re-check before each item, Trash, `undo` | gdu, dua: Trash or permanent · ncdu: permanent or a custom command |
 | Output | deterministic JSON from every command | varies by tool |
@@ -35,6 +35,16 @@ Exit codes: 0 ok · 1 failure · 2 usage · 3 apply skipped some items.
 Measured 2026-12-12, median of 3 runs: [raw numbers](bench/results/20261212-2236-8c175838.md),
 [script](scripts/bench.sh). dmap has no interactive terminal browser and runs only on
 macOS; if you need either, gdu, ncdu and dua are good choices.
+
+Other cleanup tools made for agents: [disk-sweep](https://github.com/shiroinock/disk-sweep)
+(app caches, MCP server) and [agentdisk](https://github.com/laaielichter/Agentdisk)
+(many agents, Windows and Linux too). dmap's focus is the verdict: whether a worktree can go,
+judged from its commits, remote, pull request and Claude Code sessions. Sessions of other agents
+are not read yet.
+
+Sizes are allocated bytes, and a file with several names counts once per name (like `du -l`).
+`plan` also prints how much is not shared with other files. Moving to the Trash frees nothing
+until you empty it.
 
 Verdicts: `ready` (nothing lost, idle) · `active` (open PR or recent activity) ·
 `hold` (uncommitted, unpushed, locked — never in `plan work`) · `review` (VM images; a human decides).

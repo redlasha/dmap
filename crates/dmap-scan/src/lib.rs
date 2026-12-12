@@ -18,6 +18,9 @@ pub struct ScanConfig {
     pub threads: usize,
     /// ATTR_CMNEXT_PRIVATESIZE (APFS 클론 제외 크기) 수집
     pub private: bool,
+    /// private 집계에서 하드링크된 파일을 0 으로 센다("지우면 확실히 비는 양"의 하한).
+    /// 일회성 스캔 전용 — nlink 는 증분으로 따라갈 수 없으므로 저장하는 인덱스에는 쓰지 않는다 (ADR-6)
+    pub skip_linked: bool,
 }
 
 impl Default for ScanConfig {
@@ -25,6 +28,7 @@ impl Default for ScanConfig {
         ScanConfig {
             threads: default_threads(),
             private: false,
+            skip_linked: false,
         }
     }
 }

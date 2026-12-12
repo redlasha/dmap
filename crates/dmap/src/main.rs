@@ -433,6 +433,7 @@ impl Ctx {
         let cfg = ScanConfig {
             threads: self.g.threads.unwrap_or_else(dmap_scan::default_threads),
             private: self.g.private || self.kind == SizeKind::Private,
+            skip_linked: false,
         };
         let opts = Opts {
             no_cache: self.g.no_cache,
@@ -869,6 +870,7 @@ fn cmd_scan(ctx: &Ctx, path: Option<&Path>, full: bool, verify: bool) -> i32 {
         let cfg = ScanConfig {
             threads: ctx.g.threads.unwrap_or_else(dmap_scan::default_threads),
             private: idx.meta.private,
+            skip_linked: false,
         };
         let fresh = dmap_core::canonicalize(
             &dmap_scan::scan_tree(&root, &cfg, &ctx.rules, None).unwrap_or_else(|e| die(1, e)),
@@ -1106,6 +1108,7 @@ fn cmd_rules(ctx: &Ctx, rc: RulesCmd) -> i32 {
                     &ScanConfig {
                         threads: 8,
                         private: false,
+                        skip_linked: false,
                     },
                     &RuleSet::empty(),
                     None,
@@ -1256,6 +1259,7 @@ pub(crate) fn report_plan(
         out::next(format!("dmap apply {}", shq(out)));
         out::next(format!("dmap apply {} --yes", shq(out)));
     }
+    let unshared: Option<u64> = plan.items.iter().map(dmap_clean::unshared).sum();
     if ctx.g.json {
         let refused: Vec<_> = refused
             .iter()
@@ -1273,7 +1277,7 @@ pub(crate) fn report_plan(
             .collect();
         print_json(
             json!({"plan": out.display().to_string(), "items": plan.totals.items,
-            "alloc": plan.totals.alloc, "by_rule": by_rule, "refused": refused, "note": note}),
+            "alloc": plan.totals.alloc, "unshared": unshared, "by_rule": by_rule, "refused": refused, "note": note}),
         );
         return;
     }
@@ -1297,6 +1301,12 @@ pub(crate) fn report_plan(
     }
     if !note.is_empty() {
         println!("  {note}");
+    }
+    if let Some(u) = unshared.filter(|u| *u < plan.totals.alloc) {
+        println!(
+            "  only {} is not shared with other files (APFS clones, hardlinks): that much is sure to be freed",
+            size::human(u)
+        );
     }
     if plan.totals.items > 0 {
         println!(
@@ -1415,9 +1425,15 @@ fn cmd_apply(ctx: &Ctx, plan: &Path, yes: bool, purge: bool, dry_run: bool) -> i
     } else if !purge && done > 0 {
         out::next(format!("dmap undo {id}"));
     }
+    let space = if purge {
+        ""
+    } else {
+        "free space grows only after the user empties the Trash"
+    };
     if ctx.g.json {
+        let freed = if purge && !dry_run { done } else { 0 };
         print_json(
-            json!({"apply_id": if dry_run { None } else { Some(&id) }, "preview": dry_run, "freed": done, "skipped": bad, "entries": entries}),
+            json!({"apply_id": if dry_run { None } else { Some(&id) }, "preview": dry_run, "bytes": done, "freed": freed, "note": space, "skipped": bad, "entries": entries}),
         );
     } else {
         for e in &entries {
@@ -1451,6 +1467,7 @@ fn cmd_apply(ctx: &Ctx, plan: &Path, yes: bool, purge: bool, dry_run: bool) -> i
                 size::human(done)
             );
             if !purge && done > 0 {
+                println!("{space}");
                 println!("undo: dmap undo {id}");
             }
         }

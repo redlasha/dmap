@@ -37,6 +37,7 @@ fn full(root: &Path, rules: &RuleSet) -> Tree {
     let cfg = ScanConfig {
         threads: 4,
         private: false,
+        skip_linked: false,
     };
     canonicalize(&scan_tree(root.as_os_str().as_encoded_bytes(), &cfg, rules, None).unwrap())
 }
@@ -209,6 +210,7 @@ fn incremental_equals_full_random() {
     let cfg = ScanConfig {
         threads: 4,
         private: false,
+        skip_linked: false,
     };
     let mut fast_used = 0;
     for seed in 1..=12u64 {
@@ -255,6 +257,7 @@ fn rules_change_reapplied() {
     let cfg = ScanConfig {
         threads: 2,
         private: false,
+        skip_linked: false,
     };
     Updater::new(&cfg, &r).apply(&mut f, ch).unwrap();
     let got = canonicalize(&f);
@@ -280,6 +283,7 @@ fn open_with_fsevents_replay() {
     let cfg = ScanConfig {
         threads: 4,
         private: false,
+        skip_linked: false,
     };
     let opts = Opts {
         no_cache: false,

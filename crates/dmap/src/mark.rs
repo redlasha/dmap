@@ -110,6 +110,7 @@ fn preview(
     let cfg = ScanConfig {
         threads: 1,
         private: false,
+        skip_linked: false,
     };
     let mut buf = Buf::new();
     let mut ex: Vec<Vec<u8>> = Vec::new();

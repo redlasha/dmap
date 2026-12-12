@@ -201,6 +201,7 @@ pub fn open(
     let cfg = ScanConfig {
         threads: cfg.threads,
         private: cfg.private || meta.private,
+        skip_linked: false,
     };
     lap(&mut tm, "validate");
     let rp = match fsevents::replay(root, meta.event_id, opts.replay_timeout) {

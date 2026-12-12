@@ -205,7 +205,13 @@ pub fn list_dir(path: &[u8], cfg: &ScanConfig, rules: &RuleSet, buf: &mut Buf) -
                 let (alloc, total, private) = (
                     alloc.max(0) as u64,
                     total.max(0) as u64,
-                    private.max(0) as u64,
+                    // nlink 는 다른 디렉터리의 변경만으로도 바뀐다(이벤트 없음) → 저장 데이터에 쓰지 않는다 (ADR-6).
+                    // skip_linked 는 저장하지 않는 일회성 스캔에서만 켠다.
+                    if cfg.skip_linked && nlink > 1 {
+                        0
+                    } else {
+                        private.max(0) as u64
+                    },
                 );
                 // 하드링크는 이름마다 센다 (du -l). 디렉터리 집계가 자기 목록만으로 정해져야 증분이 정확하다 (ADR-6)
                 l.direct.files += 1;
@@ -217,9 +223,6 @@ pub fn list_dir(path: &[u8], cfg: &ScanConfig, rules: &RuleSet, buf: &mut Buf) -
                 if let Some(e) = ext_lower(name, &mut eb) {
                     add_ext(&mut l.ext, e, alloc);
                 }
-                // nlink 는 다른 디렉터리의 변경만으로도 바뀐다(이벤트 없음) → 저장 데이터에 쓰지 않는다 (ADR-6).
-                // 하드링크 여부는 clean apply 재확인에서 본다.
-                let _ = nlink;
                 if alloc >= big {
                     l.big.push(FileEntry {
                         name: name.into(),

@@ -113,7 +113,7 @@ tbody tr{border-top:2px solid var(--ink);padding:12px 0}tbody th{border:0;paddin
 <div class="cols">
 <div class="stackv">
 <p class="big">0.4&#8239;s</p>
-<p>to ask about the same folder again (median of 10). macOS keeps a log of changed folders, and dmap rescans only those.</p>
+<p>to ask about the same folder again soon after (median of 10). macOS keeps a log of changed folders, and dmap rescans only those. After a day of heavy changes it once took 17 seconds.</p>
 <p class="soft">The first full scan takes 19 seconds. That is close to gdu's 21, so the first scan alone is no reason to switch.</p>
 </div>
 <figure>
@@ -147,6 +147,7 @@ tbody tr{border-top:2px solid var(--ink);padding:12px 0}tbody th{border:0;paddin
 <tr><th>Runs on</th><td>macOS only</td><td>macOS, Linux and more</td><td>macOS, Linux and more</td><td>macOS, Linux and more</td><td>macOS, Linux and more</td></tr>
 </tbody></table>
 <p class="note" style="margin-top:14px;max-width:none">Checked 12 December 2026 against each tool's built-in help and documentation, in the versions listed above. Found a mistake? <a href="https://github.com/redlasha/dmap/issues">Open an issue</a>.</p>
+<p class="note" style="margin-top:14px;max-width:none">Other cleanup tools made for agents: <a href="https://github.com/shiroinock/disk-sweep">disk-sweep</a> (app caches, MCP server) and <a href="https://github.com/laaielichter/Agentdisk">agentdisk</a> (many agents, Windows and Linux too). dmap reads Claude Code sessions only, for now.</p>
 <div class="pick">
 <div><h3>Choose dmap</h3><p>if you use a Mac, run coding agents, and have more worktrees than you can keep track of.</p></div>
 <div><h3>Choose gdu, ncdu or dua</h3><p>if you want to walk through folders with the arrow keys, or you work on Linux.</p></div>

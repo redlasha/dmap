@@ -204,6 +204,33 @@ fn lstat(path: &str) -> Option<libc::stat> {
     (unsafe { libc::lstat(c.as_ptr(), &mut st) } == 0).then_some(st)
 }
 
+/// 다른 파일과 공유하지 않는 크기(APFS 클론·하드링크 제외). 지우고 휴지통을 비우면 적어도 이만큼 빈다.
+/// plan 안 항목끼리만 공유하는 부분도 빠지므로 하한이다. 읽지 못하면 None.
+pub fn unshared(it: &Item) -> Option<u64> {
+    use std::os::unix::ffi::OsStrExt;
+    let cfg = dmap_scan::ScanConfig {
+        threads: 8,
+        private: true,
+        skip_linked: true,
+    };
+    if it.kind != "file" {
+        let f = dmap_scan::scan_tree(it.path.as_bytes(), &cfg, &RuleSet::empty(), None).ok()?;
+        return Some(canonicalize(&f).cumulative()[0].private);
+    }
+    // 파일: 부모 폴더 목록에서 그 파일만 (big = 0 이면 모든 파일이 목록에 남는다)
+    let p = std::path::Path::new(&it.path);
+    let mut rules = RuleSet::empty();
+    rules.big_threshold = 0;
+    let l = dmap_scan::list_dir(
+        p.parent()?.as_os_str().as_bytes(),
+        &cfg,
+        &rules,
+        &mut dmap_scan::Buf::new(),
+    );
+    let name = p.file_name()?.as_bytes();
+    l.big.iter().find(|e| &*e.name == name).map(|e| e.private)
+}
+
 /// 현재 상태가 plan 항목과 같은가. 다르면 사유.
 pub fn verify(it: &Item) -> Result<(), String> {
     let st = lstat(&it.path).ok_or("gone")?;
@@ -245,6 +272,7 @@ pub fn verify(it: &Item) -> Result<(), String> {
             let cfg = dmap_scan::ScanConfig {
                 threads: 8,
                 private: false,
+                skip_linked: false,
             };
             let f = dmap_scan::scan_tree(it.path.as_bytes(), &cfg, &RuleSet::empty(), None)?;
             let c = canonicalize(&f).cumulative();
@@ -613,6 +641,34 @@ pub fn size_kind_str(k: SizeKind) -> &'static str {
 #[cfg(test)]
 mod t {
     use super::*;
+
+    #[test]
+    fn unshared_skips_clones_and_hardlinks() {
+        let d = std::env::temp_dir().join(format!("dmap-unshared-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(d.join("x")).unwrap();
+        let data: Vec<u8> = (0..1 << 20).map(|i| (i % 251) as u8).collect();
+        for f in ["x/own", "x/linked", "x/cloned"] {
+            std::fs::write(d.join(f), &data).unwrap();
+        }
+        std::fs::hard_link(d.join("x/linked"), d.join("other-name")).unwrap();
+        // macOS 의 fs::copy 는 APFS 에서 클론을 만든다
+        std::fs::copy(d.join("x/cloned"), d.join("other-clone")).unwrap();
+        let size = |p: &str, kind: &str| {
+            unshared(&Item {
+                path: d.join(p).display().to_string(),
+                kind: kind.into(),
+                ..Default::default()
+            })
+        };
+        assert_eq!(size("x", "dir"), Some(1 << 20));
+        assert_eq!(size("x/own", "file"), Some(1 << 20));
+        assert_eq!(size("x/linked", "file"), Some(0));
+        assert_eq!(size("x/cloned", "file"), Some(0));
+        assert_eq!(size("gone", "file"), None);
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
     #[test]
     fn deny() {
         let (r, h) = ("/Users/u", "/Users/u");

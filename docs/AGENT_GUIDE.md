@@ -35,6 +35,10 @@ CLEAN — always plan, preview, then apply; everything goes to the Trash
   dmap apply PLAN               preview: what would move, what would be skipped
   dmap apply PLAN --yes         move to the Trash (re-checked right before each item)
   dmap undo APPLY_ID            put it all back
+  Moving to the Trash does not free space. Space comes back only when the user
+  empties the Trash; tell them that, and do not report the size as freed.
+  `unshared` in the plan is the part no other file shares (APFS clones, hardlinks):
+  at least that much comes back. When it is below `alloc`, report both.
   Plans are files (default <data dir>/plans/, path printed; -o FILE to choose);
   nothing changes until `apply --yes`. Show the user the plan
   summary and get their go-ahead before `--yes`. Never empty the Trash yourself.

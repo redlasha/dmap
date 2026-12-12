@@ -282,7 +282,7 @@ dependencies = [
 
 [[package]]
 name = "dmap"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "clap",
  "dmap-clean",
@@ -299,7 +299,7 @@ dependencies = [
 
 [[package]]
 name = "dmap-clean"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dmap-core",
  "dmap-index",
@@ -315,7 +315,7 @@ dependencies = [
 
 [[package]]
 name = "dmap-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytemuck",
  "libc",
@@ -324,7 +324,7 @@ dependencies = [
 
 [[package]]
 name = "dmap-index"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytemuck",
  "dmap-core",
@@ -338,7 +338,7 @@ dependencies = [
 
 [[package]]
 name = "dmap-rules"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dmap-core",
  "globset",
@@ -349,7 +349,7 @@ dependencies = [
 
 [[package]]
 name = "dmap-scan"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "crossbeam-deque",
  "dmap-core",
@@ -360,7 +360,7 @@ dependencies = [
 
 [[package]]
 name = "dmap-view"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dmap-core",
  "dmap-rules",
@@ -371,7 +371,7 @@ dependencies = [
 
 [[package]]
 name = "dmap-work"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dmap-core",
  "dmap-rules",

@@ -9,7 +9,9 @@
 | 단계 | 내용 |
 |---|---|
 | **A. 에이전트 우선 인터페이스** (2026-12-12 완료, ADR-14) | 영어 도움말, 명령 표면 축소(`plan/apply/undo` 최상위, `ext`→`top --by ext`, `scan·junk·rules` 숨김), 이름 통일(`-n/--limit`, `--size`→`--size-kind`), JSON 봉투 `{schema,ok,data,warnings,next}`, 종료 코드 정리(경고는 0), `apply --yes` 필수·`--purge` 는 환경 변수, `map -o` 선택, `dmap guide`, 오류에 고치는 방법 |
-| B. 공개 준비 | 회사 정책 확인, 식별자 제거·새 repo, 영어 README·데모, 라이선스, Codex 세션·Jira 선택·Intel 빌드 |
+| B. 공개 준비 | 영어 README·데모, 라이선스, Codex 세션·Jira 선택·Intel 빌드 |
+| v0.1.1 (2026-12-13) | 휴지통을 비워야 공간이 생긴다는 안내, `plan` 에 공유하지 않는 크기(`unshared`), `apply` JSON 의 `bytes`·`freed` 구분, CI |
+| v0.2 | `dmap setup`(에이전트 스킬 설치), Codex 세션 |
 | C. 배포 | cargo-dist + Homebrew tap, crates.io, 셸 자동완성·man, `dmap doctor` |
 | D. 이후 | 아래 우선순위 표 |
 
