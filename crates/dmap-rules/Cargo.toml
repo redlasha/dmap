@@ -1,0 +1,14 @@
+[package]
+name = "dmap-rules"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+dmap-core = { workspace = true }
+globset = { workspace = true }
+serde = { workspace = true }
+toml = { workspace = true }
+xxhash-rust = { workspace = true }
+
+[dev-dependencies]

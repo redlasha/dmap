@@ -1,0 +1,46 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+edition = "2021"
+version = "0.1.0"
+license = "MIT"
+repository = "https://github.com/redlasha/dmap"
+homepage = "https://github.com/redlasha/dmap"
+
+[workspace.dependencies]
+dmap-core = { path = "crates/dmap-core" }
+dmap-scan = { path = "crates/dmap-scan" }
+dmap-index = { path = "crates/dmap-index" }
+dmap-rules = { path = "crates/dmap-rules" }
+dmap-clean = { path = "crates/dmap-clean" }
+dmap-view = { path = "crates/dmap-view" }
+dmap-work = { path = "crates/dmap-work" }
+libc = "0.2.191"
+bytemuck = { version = "1.25", features = ["derive", "extern_crate_alloc"] }
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
+crossbeam-deque = "0.8"
+globset = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "1"
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSFileManager", "NSURL", "NSError", "NSString", "NSArray", "NSDictionary", "NSValue"] }
+clap = { version = "4", features = ["derive"] }
+tempfile = "3"
+proptest = "1"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = "line-tables-only"
+
+# 테스트도 최적화 — 스캐너 통합 테스트가 실제 디스크를 돈다
+[profile.test]
+opt-level = 2
+
+# cargo-dist 배포 빌드
+[profile.dist]
+inherits = "release"

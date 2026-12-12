@@ -1,0 +1,17 @@
+[package]
+name = "dmap-index"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+dmap-core = { workspace = true }
+dmap-scan = { workspace = true }
+dmap-rules = { workspace = true }
+libc = { workspace = true }
+bytemuck = { workspace = true }
+xxhash-rust = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+proptest = { workspace = true }

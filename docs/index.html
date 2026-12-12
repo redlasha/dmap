@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dmap for macOS</title>
+<meta name="description" content="Find what fills your Mac's disk and clean it up without losing work. A command-line tool for macOS, built for coding agents.">
+<meta property="og:title" content="dmap: disk usage and safe cleanup for macOS">
+<meta property="og:description" content="Finds abandoned git worktrees and build output, explains why each is safe to remove, and can undo the cleanup.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#12110f,#f1ede6);--soft:light-dark(#57524a,#b3aca0);
+--panel:light-dark(#fff,#23201d);--line:light-dark(#bdb7ad,#48433c);--hot:light-dark(#c8371e,#d4492f);
+--active:light-dark(#1c1a17,#f1ede6);--active-ink:light-dark(#fff,#12110f);
+--hold:light-dark(#a39c90,#7a7368);--hold-ink:light-dark(#12110f,#fff);--rest:light-dark(#d2ccc2,#35312c);--bar:light-dark(#8d867b,#857e73)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,-apple-system,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(40px,6vw,84px);padding-inline:max(5vw,16px)}
+.band>*{max-width:1240px;margin-inline:auto}
+.white{background:var(--panel)}
+h1,h2,h3,p,figure,pre,dl,dd,ul{margin:0}
+h1{font-size:clamp(34px,4.6vw,56px);line-height:1.04;letter-spacing:-.025em;text-wrap:balance}
+h2{font-size:clamp(28px,3.2vw,40px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+h3{font-size:19px;line-height:1.3}
+p{max-width:66ch}a{color:inherit;text-underline-offset:3px}
+code,pre{font:500 .9em/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}code{overflow-wrap:anywhere}
+.soft{color:var(--soft)}small,.note{font-size:14px;color:var(--soft);line-height:1.5}
+header.band{padding-top:18px}
+nav{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center}
+nav a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}nav a:hover{text-decoration:underline}
+nav b{font-size:22px;letter-spacing:-.02em;margin-right:auto}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,64px);align-items:center;margin-top:clamp(24px,4vw,52px)}
+.lead{font-size:19px;margin-top:20px}
+.copy{display:flex;margin-top:26px;background:var(--panel);border:2px solid var(--ink);max-width:470px}
+.copy code{flex:1;padding:12px 14px;align-self:center}
+button{font:500 16px/1.2 inherit;font-family:inherit;min-height:44px;padding:10px 18px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+button:hover{background:var(--hot);color:#fff}:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.hero .note{margin-top:14px}
+.map{display:flex;gap:4px;height:clamp(340px,38vw,470px)}
+.map>div{display:flex;flex-direction:column;gap:4px;flex-basis:0}
+.t{flex-basis:0;padding:10px 12px;overflow:hidden;background:var(--rest);line-height:1.25;font-size:15px;transition:background .25s,color .25s}
+.t b,.t span{display:block;overflow-wrap:anywhere}.t span{font-size:14px;margin-top:2px}
+.ready{background:var(--hot);color:#fff}.active{background:var(--active);color:var(--active-ink)}
+.hold{background:var(--hold);color:var(--hold-ink)}.review{background:var(--panel);box-shadow:inset 0 0 0 2px var(--ink)}
+.done .ready{background:transparent;color:var(--soft);box-shadow:inset 0 0 0 2px var(--line)}
+.ready .after,.done .ready .before{display:none}.done .ready .after{display:block}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-top:12px}.ctl output{flex:1 1 260px;font-size:15px}
+.cols{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:28px clamp(28px,5vw,72px);margin-top:36px;align-items:start}
+.big{font-size:clamp(60px,8vw,104px);line-height:.95;font-weight:700;letter-spacing:-.045em;color:var(--hot)}
+.row{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center;padding:7px 0}
+.row>span:first-child{line-height:1.2}
+.track{display:flex;align-items:center;gap:10px;border-left:1px solid var(--soft);min-height:24px}
+.track i{flex:none;width:calc((100% - 84px)*var(--w));height:20px;min-width:2px;background:var(--bar);border-radius:0 4px 4px 0}.us .track i{background:var(--hot)}.us{font-weight:700}
+.track span{white-space:nowrap}
+.part{margin:0 0 6px;font-size:17px}.part~.part{margin-top:26px}
+table{width:100%;border-collapse:collapse;margin-top:32px;font-size:16px;line-height:1.4}
+th,td{text-align:left;vertical-align:top;padding:13px 14px 13px 0;border-top:1px solid var(--line)}
+thead th{border-top:0;border-bottom:2px solid var(--ink);font-size:18px}tbody th{font-weight:500;width:21%}
+td:nth-child(2){font-weight:700}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:36px}.pick p{margin-top:6px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:36px auto 0;padding:0;list-style:none}
+.steps li{background:var(--rest);padding:20px}.steps li:nth-child(3){background:var(--hot);color:#fff}
+.steps code{display:block;font-size:15px;margin-bottom:12px}.steps p{font-size:16px}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:40px}
+dl div{border-top:1px solid var(--line);padding:14px 0}dt{font-weight:700}
+pre{overflow-x:auto;background:#171513;color:#f1ede6;padding:20px;font-size:14px}
+.stackv>*+*{margin-top:16px}
+footer{border-top:2px solid var(--ink)}footer .links{display:flex;flex-wrap:wrap;gap:4px 24px}footer a{min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:860px){.hero,.cols{grid-template-columns:minmax(0,1fr)}.steps,.pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:600px){.steps,.pick,dl{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:96px minmax(0,1fr)}.map{height:400px}.t{padding:5px 8px;line-height:1.15}.t span{margin-top:0}
+table,thead,tbody,tr,th,td{display:block;width:auto!important}thead{position:absolute;clip-path:inset(50%);height:1px;overflow:hidden}
+tbody tr{border-top:2px solid var(--ink);padding:12px 0}tbody th{border:0;padding:0 0 6px;font-weight:700}td{border:0;padding:3px 0 3px 64px}td::before{content:attr(data-l);float:left;margin-left:-64px;color:var(--soft);font-weight:400}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+<nav aria-label="Main"><b>dmap</b><a href="#speed">Speed</a><a href="#compare">Compare</a><a href="#cleanup">Cleanup</a><a href="#install">Install</a><a href="https://github.com/redlasha/dmap">GitHub</a></nav>
+<div class="hero">
+<div>
+<h1>See what fills your Mac. Clean it up without losing work.</h1>
+<p class="lead">Coding agents leave git worktrees and build output behind. dmap finds them, tells you which ones are safe to remove and why, and can put them back.</p>
+<div class="copy"><code id="cmd">brew install redlasha/tap/dmap</code><button id="copy" type="button">Copy</button></div>
+<p class="note">macOS command line. Free and open source (MIT).</p>
+</div>
+<figure>
+<div class="map" id="map">
+<div style="flex-grow:62">
+<div class="t hold" style="flex-grow:21"><b>parser-rewrite</b><span>21 GiB · hold<br>3 uncommitted changes</span></div>
+<div class="t active" style="flex-grow:18"><b>checkout-flow</b><span>18 GiB · active<br>PR open</span></div>
+<div class="t ready" style="flex-grow:14"><b>login-fix</b><span class="before">14 GiB · ready<br>PR merged, idle 12 days</span><span class="after">in the Trash</span></div>
+<div class="t ready" style="flex-grow:9"><b>old-sidebar</b><span class="before">9 GiB · ready</span><span class="after">in the Trash</span></div>
+</div>
+<div style="flex-grow:58">
+<div class="t" style="flex-grow:36"><b>Everything else</b><span>36 GiB<br>main checkouts, caches, documents</span></div>
+<div class="t review" style="flex-grow:16"><b>VM image</b><span>16 GiB · review<br>you decide</span></div>
+<div class="t ready" style="flex-grow:6"><b>Old downloads</b><span class="before">6 GiB · ready</span><span class="after">in the Trash</span></div>
+</div>
+</div>
+<div class="ctl"><button id="go" type="button">Apply the plan</button><output id="out">29 GiB is ready to clean. Try it.</output></div>
+<figcaption class="note" style="margin-top:8px">Sample data. Area is size on disk.</figcaption>
+</figure>
+</div>
+</header>
+
+<section class="band white" id="speed">
+<h2>Scan once. After that, only the changes.</h2>
+<div class="cols">
+<div class="stackv">
+<p class="big">0.4&#8239;s</p>
+<p>to ask about the same folder again (median of 10). macOS keeps a log of changed folders, and dmap rescans only those.</p>
+<p class="soft">The first full scan takes 19 seconds. That is close to gdu's 21, so the first scan alone is no reason to switch.</p>
+</div>
+<figure>
+<h3 class="part">Asking again</h3>
+<div class="row us"><span>dmap</span><div class="track"><i style="--w:0.0023"></i><span>0.4 s</span></div></div>
+<h3 class="part">Full scan</h3>
+<div class="row us"><span>dmap</span><div class="track"><i style="--w:0.1151"></i><span>19.3 s</span></div></div>
+<div class="row"><span>gdu</span><div class="track"><i style="--w:0.1254"></i><span>21.0 s</span></div></div>
+<div class="row"><span>dumac</span><div class="track"><i style="--w:0.1402"></i><span>23.5 s</span></div></div>
+<div class="row"><span>dua</span><div class="track"><i style="--w:0.1402"></i><span>23.6 s</span></div></div>
+<div class="row"><span>ncdu</span><div class="track"><i style="--w:0.1744"></i><span>29.3 s</span></div></div>
+<div class="row"><span>dust</span><div class="track"><i style="--w:0.1927"></i><span>32.3 s</span></div></div>
+<div class="row"><span>du</span><div class="track"><i style="--w:0.9998"></i><span>168.0 s</span></div></div>
+<figcaption class="note" style="margin-top:18px">Scanning a 187 GiB (4.9 million files) work folder on an 8-core Apple silicon Mac (Mac15,3), macOS 27.2.1, 12 December 2026. Tools took turns, warm cache, median of 3 runs. Versions: gdu 6.0.0, dumac (commit 1ffbe3c), dua 3.1.1, ncdu 2.9.2 with 8 threads, dust 1.2.8, and the du that ships with macOS. The Mac was in normal use, so expect some noise. The 10 repeat queries took between 0.2 and 2.4 seconds. After very heavy changes we have seen about 8. Run it yourself with <code>scripts/bench.sh</code>.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="compare">
+<h2>How it compares</h2>
+<p style="margin-top:14px">There are several good disk tools already. dmap's difference is knowing what a git worktree is and whether its work is saved.</p>
+<table>
+<thead><tr><th></th><th>dmap</th><th>gdu</th><th>ncdu</th><th>dua</th><th>dust</th></tr></thead>
+<tbody>
+<tr><th>Second look at a folder</th><td>Rescans only what changed</td><td>Full scan, or reopen a saved one</td><td>Full scan, or reopen a saved one</td><td>Full scan, or reopen a saved one</td><td>Full scan</td></tr>
+<tr><th>Is this worktree safe to remove?</th><td>Verdict with reasons, from git and pull requests</td><td>No</td><td>No</td><td>No; <code>dua clean</code> finds disposable folders</td><td>No</td></tr>
+<tr><th>Deleting</th><td>Plan file, preview, then Trash</td><td>Trash or permanent</td><td>Permanent, or your own command</td><td>Trash or permanent</td><td>Doesn't delete</td></tr>
+<tr><th>Undo command</th><td>Yes</td><td>No</td><td>No</td><td>No</td><td>Not needed</td></tr>
+<tr><th>JSON</th><td>Every command, with suggested next steps</td><td>Scan export</td><td>Scan export</td><td>None listed</td><td>Tree output</td></tr>
+<tr><th>Browsing by hand</th><td>Web page</td><td>Terminal and web page</td><td>Terminal</td><td>Terminal</td><td>Printed tree</td></tr>
+<tr><th>Runs on</th><td>macOS only</td><td>macOS, Linux and more</td><td>macOS, Linux and more</td><td>macOS, Linux and more</td><td>macOS, Linux and more</td></tr>
+</tbody></table>
+<p class="note" style="margin-top:14px;max-width:none">Checked 12 December 2026 against each tool's built-in help and documentation, in the versions listed above. Found a mistake? <a href="https://github.com/redlasha/dmap/issues">Open an issue</a>.</p>
+<div class="pick">
+<div><h3>Choose dmap</h3><p>if you use a Mac, run coding agents, and have more worktrees than you can keep track of.</p></div>
+<div><h3>Choose gdu, ncdu or dua</h3><p>if you want to walk through folders with the arrow keys, or you work on Linux.</p></div>
+<div><h3>Choose dust</h3><p>if you want a quick picture of one folder and nothing else.</p></div>
+</div>
+</section>
+
+<section class="band white" id="cleanup">
+<h2>Nothing moves until you say yes</h2>
+<ol class="steps">
+<li><code>dmap plan work</code><p>Writes a list of what could go. Your files stay where they are.</p></li>
+<li><code>dmap apply PLAN</code><p>Shows a preview. Still nothing changes.</p></li>
+<li><code>dmap apply PLAN --yes</code><p>Checks each item again, then moves it to the Trash.</p></li>
+<li><code>dmap undo ID</code><p>Puts everything back, as long as the Trash hasn't been emptied.</p></li>
+</ol>
+<dl>
+<div><dt>ready</dt><dd>Nothing is lost if it goes, and nobody has touched it lately.</dd></div>
+<div><dt>active</dt><dd>It has an open pull request or recent activity. Leave it.</dd></div>
+<div><dt>hold</dt><dd>It has uncommitted or unpushed work, or it is locked. <code>dmap plan work</code> never includes it.</dd></div>
+<div><dt>review</dt><dd>Only you can tell, for example a virtual machine image.</dd></div>
+</dl>
+<p class="note" style="margin-top:20px;max-width:none">Build output is separate: <code>dmap plan artifacts</code> lists rebuildable folders such as <code>node_modules</code> in idle worktrees, whatever their verdict. Space comes back once you empty the Trash, and dmap never does that for you.</p>
+</section>
+
+<section class="band" id="agents">
+<h2>Made for agents to use</h2>
+<div class="cols">
+<div class="stackv">
+<p>Every command can answer in one line of JSON with the same shape: the data, any warnings, and the commands that usually come next.</p>
+<p>The instructions come with the tool. Add this line to your <code>CLAUDE.md</code> or <code>AGENTS.md</code>:</p>
+<pre style="white-space:pre-wrap">For disk space problems, run `dmap guide` first.</pre>
+</div>
+<figure><pre>$ dmap work --json --pretty
+{
+  "schema": 2,
+  "ok": true,
+  "command": "work",
+  "data": { … },
+  "warnings": [],
+  "next": [
+    "dmap plan work",
+    "dmap plan artifacts"
+  ]
+}</pre><figcaption class="note" style="margin-top:8px">Shortened example.</figcaption></figure>
+</div>
+</section>
+
+<section class="band white" id="install">
+<h2>Install</h2>
+<div class="cols">
+<div class="stackv"><p>Works on Apple silicon and Intel Macs.</p><p class="soft">For complete numbers, give your terminal Full Disk Access in System Settings. Without it, dmap skips folders it can't read and tells you so.</p></div>
+<div class="stackv"><h3>Homebrew</h3><pre>brew install redlasha/tap/dmap</pre><h3>From source, with Rust</h3><pre>cargo install --git https://github.com/redlasha/dmap dmap</pre><h3>First look</h3><pre>dmap top ~ -d 1     # where the space went
+dmap work           # worktrees, with verdicts
+dmap serve          # the same, in your browser</pre></div>
+</div>
+</section>
+
+<footer class="band" style="padding-block:28px"><div class="links"><a href="https://github.com/redlasha/dmap">Source on GitHub</a><a href="https://github.com/redlasha/dmap/blob/main/docs/AGENT_GUIDE.md">Agent guide</a><a href="https://github.com/redlasha/dmap/blob/main/LICENSE">MIT License</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id),map=$('map'),go=$('go'),out=$('out');
+go.onclick=()=>{const d=map.classList.toggle('done');go.textContent=d?'Undo':'Apply the plan';
+out.textContent=d?'29 GiB moved to the Trash. Work in progress was left alone.':'Everything is back where it was.'};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('cmd').textContent);$('copy').textContent='Copied'}
+catch{getSelection().selectAllChildren($('cmd'));$('copy').textContent='Press ⌘C'}setTimeout(()=>$('copy').textContent='Copy',1600)};
+const heads=[...document.querySelectorAll('thead th')].map(h=>h.textContent);
+document.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>{if(i)c.dataset.l=heads[i]}));
+}
+</script>
+</body></html>

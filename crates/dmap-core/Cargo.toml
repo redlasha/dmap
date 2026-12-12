@@ -1,0 +1,12 @@
+[package]
+name = "dmap-core"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+libc = { workspace = true }
+bytemuck = { workspace = true }
+xxhash-rust = { workspace = true }
+
+[dev-dependencies]

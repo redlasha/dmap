@@ -1,0 +1,14 @@
+[package]
+name = "dmap-scan"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+dmap-core = { workspace = true }
+dmap-rules = { workspace = true }
+libc = { workspace = true }
+crossbeam-deque = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

@@ -1,0 +1,27 @@
+[package]
+name = "dmap"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Disk usage and safe cleanup for macOS, built for coding agents"
+
+[[bin]]
+name = "dmap"
+path = "src/main.rs"
+
+[dependencies]
+dmap-core = { workspace = true }
+dmap-scan = { workspace = true }
+dmap-index = { workspace = true }
+dmap-rules = { workspace = true }
+dmap-clean = { workspace = true }
+dmap-view = { workspace = true }
+dmap-work = { workspace = true }
+clap = { workspace = true }
+serde_json = { workspace = true }
+libc = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

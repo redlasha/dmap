@@ -1,0 +1,14 @@
+[workspace]
+members = ["cargo:."]
+
+# cargo-dist 설정. 태그 v* 를 push 하면 GitHub Actions 가 빌드해 Releases 에 올린다.
+[dist]
+cargo-dist-version = "0.34.0"
+ci = "github"
+targets = ["aarch64-apple-darwin", "x86_64-apple-darwin"]
+installers = ["shell", "homebrew"]
+tap = "redlasha/homebrew-tap"
+# 공개 전환 후 tap repo 와 HOMEBREW_TAP_TOKEN 을 만들면 publish-jobs = ["homebrew"] 추가
+install-path = "CARGO_HOME"
+install-updater = false
+pr-run-mode = "plan"
